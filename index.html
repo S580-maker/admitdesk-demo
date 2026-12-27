@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>WhatsApp Admissions Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efec; --panel:#ffffff; --panel2:#f4f7f5; --ink:#14211c; --muted:#5d6f68;
+  --line:#d9e3de; --green:#0b7a5c; --green2:#128c7e; --deep:#073b34; --deep2:#0a4a41;
+  --bubble-in:#ffffff; --bubble-out:#d9f2e3; --chatbg:#e7dfd3;
+  --amber:#b97a12; --amberbg:#fdf3dd; --red:#c93a3a; --redbg:#fdecec;
+  --blue:#2563eb; --bluebg:#e8effd; --note:#fff7d6; --shadow:0 10px 30px rgba(7,59,52,.14);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1412; --panel:#16211d; --panel2:#1b2924; --ink:#e8f1ed; --muted:#9db3aa;
+    --line:#27382f; --green:#2fbf94; --green2:#25a98c; --deep:#072a25; --deep2:#0a3a32;
+    --bubble-in:#1f2d28; --bubble-out:#14532d; --chatbg:#101a17;
+    --amber:#e8b34b; --amberbg:#33270f; --red:#ff8585; --redbg:#3a1d1d;
+    --blue:#7aa7ff; --bluebg:#1b2a4a; --note:#33301a; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  display:flex;flex-direction:column;overflow:hidden;
+  /* 100vh is too tall on phones: it counts the area hidden behind the
+     browser bars, pushing the composer and bottom nav off-screen.
+     100dvh matches the visible height as those bars show/hide;
+     the 100vh line first is the fallback for browsers without dvh. */
+  height:100vh;height:100dvh;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:1px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- header ----------
+   One slim bar: brand, view tabs, role switch, new enquiry. The tabs used
+   to sit on their own row under the brand, and together with the demo
+   steps and stat cards the chrome ate over half of a laptop-height
+   window, squeezing the chat thread to a sliver. Everything above the
+   panes is now a single compact row each. */
+header{background:linear-gradient(120deg,var(--deep),var(--deep2));color:#eafff6;padding:6px 16px;flex:none}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1600px;margin:0 auto;width:100%}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:32px;height:32px;border-radius:11px;background:#25d366;display:grid;place-items:center;flex:none}
+.mark svg{width:22px;height:22px;fill:#073b34}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.02em;line-height:1.1}
+.brand p{margin:1px 0 0;font-size:12px;color:#b9ddd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-badge{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:4px 9px;border-radius:999px}
+.hspacer{flex:1}
+.rolebox{display:flex;align-items:center;gap:8px}
+.rolebox .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#b9ddd2}
+.segmented{display:flex;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px}
+.segmented button{border:0;background:transparent;color:#d7f2e8;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:34px}
+.segmented button[aria-pressed="true"]{background:#fff;color:#073b34}
+.segmented .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25d366;margin-right:6px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghostlight{background:transparent;border-color:rgba(255,255,255,.4);color:#eafff6}
+.btn.ghostlight:hover{border-color:#fff}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+nav.tabs{display:flex;gap:2px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;flex:none}
+nav.tabs button{border:0;background:transparent;color:#b9ddd2;font-weight:700;font-size:13px;padding:6px 13px;border-radius:999px;position:relative;min-height:32px;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:#fff;color:#073b34}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;margin-left:6px;vertical-align:2px}
+.count.amber{background:#e8a13a;color:#3a2703}
+
+/* ---------- walkthrough ---------- */
+.walk{flex:none;background:var(--panel);border-bottom:1px solid var(--line);padding:4px 16px}
+.walk-in{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.walk .wt{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.walk .hint{font-size:12.5px;line-height:1.35;color:var(--muted);flex:1;min-width:200px;margin:0}
+.walk .hint b{color:var(--ink)}
+.steps{display:flex;gap:5px;flex-wrap:wrap}
+.step{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--muted);min-height:28px;white-space:nowrap}
+.step.done{background:var(--green);border-color:var(--green);color:#fff}
+.step.next{border-color:var(--green);color:var(--green)}
+.walk .reset{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;text-decoration:underline;padding:6px;white-space:nowrap}
+body.chrome-collapsed .stats{display:none}
+body.chrome-collapsed .walk .steps,body.chrome-collapsed .walk .hint{display:none}
+body.chrome-collapsed .walk .wt::after{content:" — guide & stats hidden";text-transform:none;letter-spacing:0;color:var(--muted)}
+
+/* ---------- layout ---------- */
+main{flex:1;min-height:0;width:100%;max-width:1600px;margin:0 auto;padding:8px 16px 10px;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0}
+.view.active{display:flex;flex-direction:column}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);gap:12px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.col-head{padding:8px 14px;border-bottom:1px solid var(--line);flex:none}
+.col-head h2{margin:0;font-size:15px;letter-spacing:-.01em}
+.col-body{flex:1;overflow-y:auto;min-height:0}
+/* every scrollable pane: smooth touch scrolling, no scroll chaining to the
+   page behind it, and a visible thin scrollbar so it reads as scrollable */
+.col-body,.thread,.pipe,.report,.ph-thread,.modal-card{
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  scrollbar-width:auto;scrollbar-color:color-mix(in srgb,var(--muted) 70%,transparent) color-mix(in srgb,var(--line) 45%,transparent);
+}
+.col-body::-webkit-scrollbar,.thread::-webkit-scrollbar,.pipe::-webkit-scrollbar,
+.report::-webkit-scrollbar,.ph-thread::-webkit-scrollbar,.modal-card::-webkit-scrollbar{width:11px}
+.col-body::-webkit-scrollbar-thumb,.thread::-webkit-scrollbar-thumb,.pipe::-webkit-scrollbar-thumb,
+.report::-webkit-scrollbar-thumb,.ph-thread::-webkit-scrollbar-thumb,.modal-card::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--muted) 65%,transparent);border-radius:99px;border:2px solid var(--panel)}
+.lbl-short{display:none}
+/* fade at the foot of the two side panes: more rows/sections below */
+.col-inbox,.col-detail{position:relative}
+.col-inbox::after,.col-detail::after{content:"";position:absolute;left:0;right:11px;bottom:0;height:26px;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--panel) 88%,transparent))}
+.chatitem.newflash{background:color-mix(in srgb,var(--green) 16%,var(--panel));box-shadow:inset 3px 0 0 var(--green)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;flex:none}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 12px;min-height:42px;text-align:left;display:flex;align-items:center;gap:10px;width:100%;min-width:0}
+.stat .ic{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;flex:none}
+.stat .ic svg{width:17px;height:17px}
+.stat b{font-size:16px;display:block;line-height:1.05}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+.ic.red{background:var(--redbg);color:var(--red)} .ic.amber{background:var(--amberbg);color:var(--amber)}
+.ic.blue{background:var(--bluebg);color:var(--blue)} .ic.green{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+
+/* inbox */
+.search{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--muted);min-height:30px}
+.chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#06231c}}
+.chatitem{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 12px;align-items:flex-start}
+.chatitem:hover{background:var(--panel2)}
+.chatitem.sel{background:color-mix(in srgb,var(--green) 9%,var(--panel));box-shadow:inset 3px 0 0 var(--green)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.ci-main{flex:1;min-width:0}
+.ci-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ci-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ci-course{display:block;font-size:12.5px;color:var(--green);font-weight:700}
+.ci-prev{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ci-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2.5px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tag.red{background:var(--redbg);border-color:transparent;color:var(--red)}
+.tag.amber{background:var(--amberbg);border-color:transparent;color:var(--amber)}
+.tag.green{background:color-mix(in srgb,var(--green) 14%,transparent);border-color:transparent;color:var(--green)}
+.tag.blue{background:var(--bluebg);border-color:transparent;color:var(--blue)}
+.unread{min-width:21px;height:21px;border-radius:999px;background:#25d366;color:#073b34;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px;flex:none;margin-top:2px}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:14px}
+
+/* chat */
+/* chat head stays one row: the phone/course line ellipsises instead of
+   wrapping and stealing thread height */
+.chat-head{display:flex;align-items:center;gap:11px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none;flex-wrap:nowrap}
+.chat-head .avatar{width:40px;height:40px;font-size:14px}
+.chat-head .who{flex:1;min-width:0}
+.chat-head .who b{font-size:15.5px;display:block;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .who span{font-size:12.5px;color:var(--muted)}
+.chat-head .who .who-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .tag{flex:none}
+.thread{flex:1;overflow-y:auto;min-height:0;padding:14px 16px;background:
+  radial-gradient(circle at 15% 20%,rgba(11,122,92,.06) 0 90px,transparent 91px),
+  radial-gradient(circle at 85% 75%,rgba(11,122,92,.06) 0 110px,transparent 111px),var(--chatbg)}
+.daychip{text-align:center;margin:0 0 14px}
+.daychip span{background:var(--panel);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 12px;border-radius:8px}
+.msgrow{display:flex;margin-bottom:8px}
+.msgrow.out{justify-content:flex-end}
+.bubble{max-width:min(78%,520px);padding:8px 11px 6px;border-radius:10px;font-size:14.5px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.12);background:var(--bubble-in);border-top-left-radius:2px;white-space:pre-wrap;word-break:break-word}
+.msgrow.out .bubble{background:var(--bubble-out);border-top-left-radius:10px;border-top-right-radius:2px}
+.bubble .meta{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:3px}
+.bubble .author{display:block;font-size:11.5px;font-weight:800;color:var(--green);margin-bottom:2px}
+.sysmsg{text-align:center;margin:10px 0}
+.sysmsg span{display:inline-block;background:var(--amberbg);color:var(--amber);font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;max-width:92%}
+.privmsg{margin:10px auto;max-width:92%;background:var(--note);border:1px dashed color-mix(in srgb,var(--amber) 55%,transparent);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.45}
+.privmsg b.lbl{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:3px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;flex:none;background:var(--panel)}
+.composer{display:flex;gap:8px;padding:8px 12px 10px;flex:none;background:var(--panel);align-items:flex-end}
+.composer textarea{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 12px;font-size:14.5px;resize:none;min-height:42px;max-height:110px}
+.sendbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--green2);color:#fff;display:grid;place-items:center;flex:none}
+.sendbtn svg{width:20px;height:20px;fill:#fff}
+.sendbtn:hover{filter:brightness(1.1)}
+.composer-note{font-size:11.5px;color:var(--muted);padding:0 14px 8px;background:var(--panel);flex:none}
+
+/* detail */
+.detail-sec{padding:9px 14px;border-bottom:1px solid var(--line)}
+.detail-sec h3{margin:0 0 9px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:3px 0}
+.kv span{color:var(--muted)} .kv b{text-align:right}
+select.input,input.input,textarea.input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px;font-size:14px}
+textarea.input{resize:vertical;min-height:58px}
+label.flabel{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:9px 0 4px}
+.stagebar{display:flex;gap:3px;margin-bottom:9px}
+.stagebar i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.stagebar i.on{background:var(--green)}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.btnrow .btn{flex:1;justify-content:center}
+.approval{border-radius:12px;padding:12px;font-size:13.5px;line-height:1.5}
+.approval.pending{background:var(--amberbg);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
+.approval.approved{background:color-mix(in srgb,var(--green) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+.approval.declined{background:var(--redbg);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}
+.approval b.head{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:4px}
+.approval .amt{font-size:19px;font-weight:800}
+.strike{text-decoration:line-through;color:var(--muted);font-weight:600}
+.noteitem{background:var(--note);border-radius:9px;padding:8px 11px;font-size:13px;line-height:1.45;margin-bottom:7px}
+.noteitem small{display:block;color:var(--muted);margin-top:3px;font-weight:600}
+.limitbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.limitbar i{display:block;height:100%;background:var(--green)}
+.limitbar i.over{background:var(--red)}
+.smalltxt{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* pipeline */
+.pipe{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px;overflow-y:auto;min-height:0;padding-bottom:4px;align-content:start}
+.pcol{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px}
+.pcol h3{margin:0 0 3px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.pcol .psub{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.pcard{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 11px;margin-bottom:8px;width:100%;text-align:left}
+.pcard:hover{border-color:var(--green)}
+.pcard b{font-size:13.5px;display:block}
+.pcard span{font-size:12px;color:var(--muted);display:block;line-height:1.45}
+.pcard .move{display:flex;gap:6px;margin-top:8px}
+.pcard .move button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:12px;font-weight:700;padding:5px;min-height:32px}
+
+/* report */
+.report{flex:1;overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-content:start;padding-bottom:4px}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.rcard h3{margin:0 0 4px;font-size:15px}
+.rcard .sub{font-size:12.5px;color:var(--muted);margin-bottom:13px;line-height:1.5}
+.funnel-row{margin-bottom:10px}
+.funnel-row .fr-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px}
+.funnel-row .fr-top span{color:var(--muted);font-weight:600}
+.bar{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),#25d366);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:not(:first-child),td:not(:first-child){text-align:center}
+td:first-child b{white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.logitem{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.logitem:last-child{border-bottom:0}
+.logitem small{color:var(--muted);display:block}
+.bigstat{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.alertline{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5;width:100%;background:none;border-top:0;border-left:0;border-right:0;text-align:left}
+.alertline:last-child{border-bottom:0}
+.alertline .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.alertline .ic svg{width:16px;height:16px}
+
+/* student phone modal */
+.overlay{position:fixed;inset:0;background:rgba(4,20,17,.62);display:none;place-items:center;z-index:50;padding:24px 16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto}
+.overlay.open{display:grid}
+.phone-wrap{display:flex;flex-direction:column;width:min(380px,100%);max-height:calc(100vh - 56px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 56px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.phone{flex:1;min-height:0;width:100%;max-height:min(620px,100%);background:#0b141a;border-radius:34px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.phone-screen{background:#ece5dd;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;min-height:0;flex:1}
+@media (prefers-color-scheme:dark){.phone-screen{background:#0b141a}}
+.ph-head{background:#075e54;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;flex:none}
+.ph-head .avatar{width:38px;height:38px;font-size:13px;background:#128c7e}
+.ph-head b{display:block;font-size:14.5px;line-height:1.15}
+.ph-head span{font-size:11.5px;color:#b9ddd2}
+.ph-thread{flex:1;overflow-y:auto;padding:14px 12px;min-height:0}
+.ph-thread .bubble{font-size:13.5px}
+.ph-close{margin-top:12px;width:100%;flex:none;min-height:44px}
+.phone-wrap .smalltxt{flex:none}
+.modal-card{background:var(--panel);border-radius:18px;padding:20px;width:min(440px,100%);max-height:92vh;max-height:92dvh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal-card h2{margin:0 0 6px;font-size:18px}
+.toast{position:fixed;left:50%;top:calc(104px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px);opacity:0;pointer-events:none;background:var(--deep);color:#eafff6;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--shadow);z-index:60;transition:transform .25s ease;max-width:min(92vw,480px);text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:900px){.toast{top:calc(158px + env(safe-area-inset-top,0px));width:min(92vw,480px)}}
+
+/* mobile nav */
+.mnav{display:none;flex:none;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.mnav button{flex:1;border:0;background:none;font-size:11.5px;font-weight:700;color:var(--muted);border-radius:10px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.mnav button svg{width:21px;height:21px}
+.mnav button[aria-selected="true"]{color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.mnav .count{position:absolute;top:2px;right:calc(50% - 24px);margin:0}
+
+@media (max-width:1080px){.grid{grid-template-columns:290px minmax(0,1fr) 300px}}
+/* desktop: the demo bar is one row — steps never wrap, the hint takes the
+   remaining width and clamps to two lines instead of growing the bar */
+@media (min-width:901px){
+  .walk-in{flex-wrap:nowrap}
+  .steps{flex:none;flex-wrap:nowrap}
+  .walk .hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+  .walk .reset{flex:none}
+}
+@media (min-width:1250px){
+  /* quick replies on one row once the chat column is wide enough for them */
+  .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .quick .chip{flex:none}
+}
+/* laptop widths: shorten labels so the header and demo bar each stay on
+   one row instead of wrapping and stealing pane height */
+@media (min-width:901px) and (max-width:1520px){
+  .brand p{display:none}
+  .rolebox .lbl{display:none}
+  .step .lbl-full{display:none}
+  .step .lbl-short{display:inline}
+  .demo-badge .lbl-full{display:none}
+  .demo-badge .lbl-short{display:inline}
+  nav.tabs button{padding:6px 10px;font-size:12.5px}
+  .segmented button{padding:6px 10px;font-size:12.5px}
+}
+/* short desktop windows: trim, then collapse, the chrome so the panes —
+   and inside the chat, the thread — keep the majority of the height */
+@media (min-width:901px) and (max-height:820px){
+  main{padding:8px 16px 10px}
+  .stats{margin-bottom:8px}
+  .walk{padding:5px 16px}
+  header{padding:7px 16px}
+}
+@media (min-width:901px) and (max-height:660px){
+  .stats{display:none}
+  .walk .hint{display:none}
+  .composer-note{display:none}
+}
+@media (max-width:900px){
+  /* the bottom nav carries the safe-area padding itself; reserving it on
+     body too double-counted it and squeezed every pane above it */
+  body{padding-bottom:0}
+  header{padding:8px 12px 8px}
+  nav.tabs{display:none}
+  .brand p{display:none}
+  .brand h1{font-size:17px}
+  .mark{width:34px;height:34px;border-radius:10px}
+  .hrow{gap:8px}
+  .rolebox{order:3;width:100%}
+  .segmented{flex:1}
+  .segmented button{flex:1;padding:5px 6px;font-size:12.5px;min-height:32px}
+  .rolebox .lbl{display:none}
+  #simulateBtn span{display:none}
+  #simulateBtn{padding:7px 10px}
+  .walk{padding:6px 10px}
+  .walk .wt{display:none}
+  .walk-in{gap:6px;flex-wrap:wrap;align-items:center}
+  .walk .hint{order:4;flex:1 1 100%;min-width:0;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .steps{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step{font-size:11.5px;padding:5px 6px;min-height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .walk .reset{font-size:11.5px;padding:4px;flex:none}
+  main{padding:8px 10px}
+  .stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .stat{padding:7px 8px;gap:0}
+  .stat .ic{display:none}
+  .stat b{font-size:17px}
+  .stat .stat-label{font-size:10.5px;line-height:1.25;display:block}
+  .lbl-full{display:none}
+  .lbl-short{display:inline}
+  .col-head{padding:10px 12px}
+  .col-head h2{font-size:14px}
+  .search{margin-top:8px;padding:8px 11px}
+  .filters{margin-top:8px}
+  .chip{min-height:36px;padding:5px 11px}
+  .search,.composer textarea,select.input,input.input,textarea.input{font-size:16px}
+  .segmented button{min-height:38px}
+  .quick .chip{min-height:36px}
+  .chatitem{padding:9px 12px}
+  .grid{grid-template-columns:1fr}
+  .grid .col{display:none}
+  .grid[data-mview="inbox"] .col-inbox{display:flex}
+  .grid[data-mview="chat"] .col-chat{display:flex}
+  .grid[data-mview="detail"] .col-detail{display:flex}
+  /* chat opened full view = full height, like WhatsApp: the demo steps and
+     stat cards step aside so the thread itself is what fills the screen.
+     They come back in the inbox; the applicant panel keeps the steps. */
+  body[data-view="inbox"][data-mview="chat"] .walk,
+  body[data-view="inbox"][data-mview="chat"] .stats,
+  body[data-view="inbox"][data-mview="detail"] .stats{display:none}
+  .chat-head{flex-wrap:nowrap;padding:8px 12px;gap:9px}
+  .chat-head .avatar{width:38px;height:38px;font-size:13px}
+  .chat-head .who{min-width:0}
+  .chat-head .who b,.chat-head .who .who-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-head .who .who-course{display:none}
+  #studentBtn{flex:none}
+  .thread{padding:12px}
+  .quick{padding:7px 10px 0;gap:5px}
+  .quick .chip{font-size:12px;padding:4px 9px}
+  .composer{padding:8px 10px 10px}
+  .composer-note{display:none}
+  .mnav{display:flex}
+  .bubble{max-width:86%}
+  .pipe{grid-template-columns:1fr}
+  .report{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-view="inbox" data-mview="inbox">
+
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg></div>
+      <div>
+        <h1>AdmitDesk</h1>
+        <p>BrightPath Institute · WhatsApp <span class="mono">+233 30 274 0000</span> · one number for the whole team</p>
+      </div>
+      <span class="demo-badge"><span class="lbl-full">Public demo · no login needed</span><span class="lbl-short">Demo · no login</span></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Main views">
+      <button role="tab" data-view="inbox" aria-selected="true">Shared inbox<span class="count" id="inboxBadge">2</span></button>
+      <button role="tab" data-view="pipeline" aria-selected="false">Applicant pipeline</button>
+      <button role="tab" data-view="report" aria-selected="false">Owner report</button>
+    </nav>
+    <div class="hspacer"></div>
+    <div class="rolebox">
+      <span class="lbl">Viewing as</span>
+      <div class="segmented" role="group" aria-label="Switch role">
+        <button id="roleStaff" aria-pressed="true"><span class="dot"></span>Ama · Staff</button>
+        <button id="roleOwner" aria-pressed="false">Mr Mensah · Owner<span class="count amber" id="ownerBadge">1</span></button>
+      </div>
+    </div>
+    <button class="btn ghostlight" id="simulateBtn" title="Simulate a new WhatsApp enquiry arriving">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>New enquiry</span>
+    </button>
+  </div>
+</header>
+
+<div class="walk">
+  <div class="walk-in">
+    <span class="wt">2-minute demo</span>
+    <div class="steps" id="steps"></div>
+    <p class="hint" id="walkHint"></p>
+    <button class="reset" id="resetBtn"><span class="lbl-full">Reset demo</span><span class="lbl-short">Reset</span></button>
+    <button class="reset" id="chromeToggle" aria-expanded="true" title="Hide or show the demo guide and stat cards to give the chat more room"><span class="lbl-full">Hide guide</span><span class="lbl-short">Hide</span></button>
+  </div>
+</div>
+
+<main>
+  <!-- INBOX VIEW -->
+  <section class="view active" id="view-inbox">
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid" data-mview="inbox">
+      <!-- inbox column -->
+      <div class="col col-inbox">
+        <div class="col-head">
+          <h2>Enquiries <span class="smalltxt" id="inboxSub"></span></h2>
+          <input class="search" id="search" type="search" placeholder="Search name or course…" aria-label="Search enquiries">
+          <div class="filters" id="filters"></div>
+        </div>
+        <div class="col-body" id="chatList"></div>
+      </div>
+      <!-- chat column -->
+      <div class="col col-chat" id="chatCol"></div>
+      <!-- detail column -->
+      <div class="col col-detail">
+        <div class="col-head"><h2>Applicant</h2></div>
+        <div class="col-body" id="detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE VIEW -->
+  <section class="view" id="view-pipeline">
+    <div class="pipe" id="pipe"></div>
+  </section>
+
+  <!-- REPORT VIEW -->
+  <section class="view" id="view-report">
+    <div class="report" id="report"></div>
+  </section>
+</main>
+
+<nav class="mnav" aria-label="Mobile navigation">
+  <button data-mnav="inbox" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Inbox<span class="count" id="mInboxBadge">2</span></button>
+  <button data-mnav="chat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Chat</button>
+  <button data-mnav="detail" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Applicant</button>
+  <button data-mnav="pipeline" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="8" rx="1"/></svg>Pipeline</button>
+  <button data-mnav="report" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Report</button>
+</nav>
+
+<!-- student view -->
+<div class="overlay" id="studentOverlay" role="dialog" aria-modal="true" aria-label="What the student sees">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="ph-head">
+          <div class="avatar">BP</div>
+          <div><b>BrightPath Institute</b><span class="mono">+233 30 274 0000 · online</span></div>
+        </div>
+        <div class="ph-thread" id="studentThread"></div>
+      </div>
+    </div>
+    <button class="btn primary ph-close" id="studentClose">Close student view</button>
+    <p class="smalltxt" style="text-align:center;color:#cfe8de;margin:9px 4px 2px">The student sees one number. Staff names, notes and approvals stay private.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var STAGES = ["New enquiry","Interested","Applied","Documents pending","Fee pending","Enrolled"];
+var STAFF = [
+  {id:"ama", name:"Ama Serwaa", role:"Admissions officer", limit:10},
+  {id:"efua", name:"Efua Owusu", role:"Admissions officer", limit:10},
+  {id:"kwame", name:"Kwame Asante", role:"Front desk", limit:0},
+  {id:"mensah", name:"Mr Mensah", role:"Owner", limit:100}
+];
+var AV_COLORS = ["#0b7a5c","#2563eb","#9333ea","#c2410c","#0e7490","#be185d","#4d7c0f","#b45309"];
+var QUICK = [
+  {label:"Fees & intake", text:"Hello! Our next intake starts on Monday 12 January. The full fee covers tuition, materials and your certificate. Would you like me to reserve a seat for you?"},
+  {label:"Documents needed", text:"To apply, please send a photo of your Ghana Card and your highest certificate here on WhatsApp. I will confirm once I receive them."},
+  {label:"Payment plan", text:"You can secure your seat with a deposit, then spread the balance over the first month. Shall I send you the payment details?"},
+  {label:"Holding reply", text:"Thank you for your patience — please give me a moment to confirm that for you."}
+];
+
+function seed(){
+  return [
+    {id:"kofi", name:"Kofi Boateng", phone:"+233 24 555 0182", course:"Web Development (12 weeks)", fee:4500,
+     stage:0, assignee:null, unread:2, waitMins:18, time:"09:42", followUp:null, source:"Instagram ad",
+     messages:[
+       {from:"student", text:"Good morning. Please I saw your advert for the web development course. When does the next class start?", time:"09:41"},
+       {from:"student", text:"And can I pay in instalments? I am working so weekends only.", time:"09:42"}
+     ], notes:[], approval:null},
+    {id:"akosua", name:"Akosua Frimpong", phone:"+233 55 555 0147", course:"Data Analytics (8 weeks)", fee:3500,
+     stage:1, assignee:"ama", unread:1, waitMins:4, time:"09:56", followUp:"Today, 4:00 pm", source:"Google search",
+     messages:[
+       {from:"student", text:"Hello, please how much is the Data Analytics course?", time:"09:31"},
+       {from:"staff", author:"Ama Serwaa", text:"Hello Akosua, welcome to BrightPath. Data Analytics (8 weeks, evening classes) is GH₵3,500. Our next intake starts Monday 12 January, and you can pay a deposit to reserve your seat.", time:"09:34"},
+       {from:"student", text:"Thank you. Please GH₵3,500 is a bit high for me. Can I pay GH₵2,800? I can pay the full amount today if you agree.", time:"09:56"}
+     ], notes:[{text:"Works at a bank in Osu. Needs evening class. Very keen — asked about laptop requirements.", by:"Ama Serwaa", time:"09:40"}], approval:null, suggestedOffer:2800},
+    {id:"yaw", name:"Yaw Darko", phone:"+233 20 555 0119", course:"UI/UX Design (10 weeks)", fee:4200,
+     stage:2, assignee:"efua", unread:0, waitMins:0, time:"09:18", followUp:"Tomorrow, 9:00 am", source:"Referral",
+     messages:[
+       {from:"student", text:"I have filled the application form online. Please what next?", time:"08:57"},
+       {from:"staff", author:"Efua Owusu", text:"Well done, Yaw. Please send your Ghana Card here so we can complete your file. The fee is GH₵4,200, payable in two parts.", time:"09:02"},
+       {from:"student", text:"Okay. Please my sister did the course last year. Can you reduce mine to GH₵3,800 as a returning family?", time:"09:18"},
+       {from:"staff", author:"Efua Owusu", text:"Thank you for asking — please give me a moment to confirm that for you.", time:"09:20"}
+     ], notes:[{text:"Sister (Abena Darko) completed UI/UX in March. Application form received.", by:"Efua Owusu", time:"09:10"}],
+     approval:{status:"pending", requested:3800, reason:"Sister is a past student. He has already applied and can pay deposit this week.", by:"Efua Owusu", time:"09:21"}},
+    {id:"esi", name:"Esi Arthur", phone:"+233 27 555 0163", course:"Makeup Artistry (6 weeks)", fee:5000,
+     stage:3, assignee:"ama", unread:0, waitMins:0, time:"08:47", followUp:"Today, 2:00 pm", source:"TikTok",
+     messages:[
+       {from:"student", text:"Please I have sent my Ghana Card. The certificate photo is not clear, I will resend.", time:"08:44"},
+       {from:"staff", author:"Ama Serwaa", text:"Received, thank you Esi. Please resend the certificate when you can — after that we will send your payment details.", time:"08:47"}
+     ], notes:[], approval:null},
+    {id:"kwabena", name:"Kwabena Osei", phone:"+233 54 555 0128", course:"Digital Marketing (6 weeks)", fee:2800,
+     stage:4, assignee:"kwame", unread:0, waitMins:0, time:"Yesterday", followUp:"Today, 11:00 am", source:"Walk-in",
+     messages:[
+       {from:"student", text:"I will pay the deposit tomorrow morning through MoMo please.", time:"Yesterday 16:20"},
+       {from:"staff", author:"Kwame Asante", text:"Perfect, Kwabena. Your seat is held until tomorrow noon. I will confirm here as soon as it reflects.", time:"Yesterday 16:24"}
+     ], notes:[{text:"Deposit of GH₵1,000 promised by tomorrow noon. Seat held.", by:"Kwame Asante", time:"Yesterday"}], approval:null},
+    {id:"adjoa", name:"Adjoa Mensima", phone:"+233 26 555 0175", course:"Data Analytics (8 weeks)", fee:3500,
+     stage:5, assignee:"efua", unread:0, waitMins:0, time:"Yesterday", followUp:null, source:"Referral",
+     messages:[
+       {from:"student", text:"Payment done please. I have sent the MoMo screenshot.", time:"Yesterday 13:05"},
+       {from:"staff", author:"Efua Owusu", text:"Confirmed — welcome aboard, Adjoa! You are enrolled for the 12 January intake. Orientation details will follow here.", time:"Yesterday 13:11"}
+     ], notes:[], approval:null},
+    {id:"nana", name:"Nana Yaa Cole", phone:"+233 59 555 0134", course:"Human Resource Certificate", fee:3200,
+     stage:1, assignee:null, unread:1, waitMins:9, time:"09:51", followUp:null, source:"Facebook ad",
+     messages:[
+       {from:"student", text:"Please do you offer the HR certificate on Saturdays? I work full time.", time:"09:51"}
+     ], notes:[], approval:null}
+  ];
+}
+var NEW_ENQUIRIES = [
+  {name:"Selorm Agbeko", phone:"+233 24 555 0191", course:"Data Analytics (8 weeks)", fee:3500, source:"Instagram ad",
+   text:"Hello please, I want to join the Data Analytics class. Is there space in the January intake?"},
+  {name:"Maame Efua Grant", phone:"+233 55 555 0156", course:"Makeup Artistry (6 weeks)", fee:5000, source:"TikTok",
+   text:"Good morning, please does the makeup course include a starter kit?"},
+  {name:"Isaac Tetteh", phone:"+233 20 555 0142", course:"Web Development (12 weeks)", fee:4500, source:"Google search",
+   text:"Please I am interested in web development. Do I need my own laptop?"}
+];
+
+/* ================= state ================= */
+var state;
+function resetState(){
+  state = {
+    role:"staff", view:"inbox", mview:"inbox", filter:"all", search:"",
+    selected:"akosua", applicants:seed(), newIdx:0,
+    approvalFormOpen:false, counterOpen:{}, highlightId:null,
+    done:{open:false, assign:false, request:false, decide:false, send:false, report:false},
+    log:[
+      {text:"GH₵3,150 approved for Adjoa Mensima (Data Analytics) — 10% returning-student discount.", by:"Mr Mensah", time:"Yesterday 12:40", kind:"approved"}
+    ]
+  };
+}
+resetState();
+
+/* ================= helpers ================= */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return "GH₵"+Number(n).toLocaleString("en-GH")}
+function initials(name){return name.split(" ").map(function(w){return w[0]}).slice(0,2).join("").toUpperCase()}
+function colorFor(id){var h=0;for(var i=0;i<id.length;i++)h+=id.charCodeAt(i);return AV_COLORS[h%AV_COLORS.length]}
+function staffName(id){if(!id)return "Unassigned";var s=STAFF.filter(function(x){return x.id===id})[0];return s?s.name:id}
+function currentUser(){return state.role==="owner"?STAFF[3]:STAFF[0]}
+function selected(){return state.applicants.filter(function(a){return a.id===state.selected})[0]||state.applicants[0]}
+function nowTime(){var d=new Date();var h=d.getHours(),m=d.getMinutes();return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}
+function isUnanswered(a){return a.unread>0}
+function pendingApprovals(){return state.applicants.filter(function(a){return a.approval&&a.approval.status==="pending"})}
+function followUpsDue(){return state.applicants.filter(function(a){return a.followUp&&a.followUp.indexOf("Today")===0})}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
+function lastMsg(a){var m=a.messages[a.messages.length-1];return m?m.text:""}
+
+/* ================= walkthrough ================= */
+var STEPS=[
+  {key:"open", label:"1 · Open unanswered", short:"1 · Open", hint:"<b>Start here:</b> three enquiries are waiting. Open Kofi's chat — it has waited 18 minutes with nobody assigned."},
+  {key:"assign", label:"2 · Assign", short:"2 · Assign", hint:"<b>Assign the chat</b> to a staff member in the Applicant panel, so two people never reply at once and nobody forgets it."},
+  {key:"request", label:"3 · Request approval", short:"3 · Approve", hint:"Akosua is bargaining: GH₵3,500 → GH₵2,800. Ama can only approve 10% herself, so <b>request owner approval</b> from her Applicant panel."},
+  {key:"decide", label:"4 · Owner decides", short:"4 · Decide", hint:"Now <b>switch to Mr Mensah (Owner)</b> at the top and approve, counter, or decline — privately. The student sees none of this."},
+  {key:"send", label:"5 · Send offer", short:"5 · Send", hint:"Decision made. <b>Send it to the student</b> — it arrives from the institute's one WhatsApp number. Try “What student sees”."},
+  {key:"report", label:"6 · Report", short:"6 · Report", hint:"Finally, open the <b>Owner report</b>: response times, overdue follow-ups, and every discount decision on record."}
+];
+function renderWalk(){
+  var firstUndone=null;
+  $("#steps").innerHTML=STEPS.map(function(s){
+    var done=state.done[s.key];
+    if(!done&&!firstUndone)firstUndone=s;
+    return '<button class="step'+(done?" done":(firstUndone===s?" next":""))+'" data-step="'+s.key+'" aria-label="'+esc(s.label)+'">'+(done?"✓ ":"")+'<span class="lbl-full">'+esc(s.label)+'</span><span class="lbl-short">'+esc(s.short)+'</span></button>';
+  }).join("");
+  $("#walkHint").innerHTML=firstUndone?firstUndone.hint:"<b>Demo complete.</b> That is the whole loop: no enquiry lost, no money promise without the owner. Try “New enquiry” or reset and run it again.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"),function(b){
+    b.addEventListener("click",function(){goStep(b.getAttribute("data-step"))});
+  });
+}
+function goStep(key){
+  if(key==="open"){var u=state.applicants.filter(isUnanswered)[0];if(u)selectApplicant(u.id,true)}
+  else if(key==="assign"){var u2=state.applicants.filter(function(a){return !a.assignee})[0]||selected();selectApplicant(u2.id,false);setMView("detail");var s=$("#assignSel");if(s)s.focus()}
+  else if(key==="request"){selectApplicant("akosua",false);setMView("detail");state.approvalFormOpen=true;renderAll();var i=$("#offerInput");if(i)i.focus()}
+  else if(key==="decide"){setRole("owner");var p=pendingApprovals()[0];if(p)selectApplicant(p.id,false);setMView("detail")}
+  else if(key==="send"){var d=state.applicants.filter(function(a){return a.approval&&(a.approval.status==="approved"||a.approval.status==="countered"||a.approval.status==="declined")&&!a.approval.sent})[0];if(d){selectApplicant(d.id,false);setMView("detail")}else toast("No decision waiting to be sent yet — finish step 4 first.")}
+  else if(key==="report"){setView("report")}
+}
+
+/* ================= header / stats ================= */
+function renderHeader(){
+  document.body.setAttribute("data-view",state.view);
+  document.body.setAttribute("data-mview",state.mview);
+  $("#roleStaff").setAttribute("aria-pressed",state.role==="staff");
+  $("#roleOwner").setAttribute("aria-pressed",state.role==="owner");
+  var pend=pendingApprovals().length, un=state.applicants.filter(isUnanswered).length;
+  $("#ownerBadge").textContent=pend; $("#ownerBadge").style.display=pend?"":"none";
+  $("#inboxBadge").textContent=un; $("#inboxBadge").style.display=un?"":"none";
+  $("#mInboxBadge").textContent=un; $("#mInboxBadge").style.display=un?"":"none";
+  Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"),function(b){
+    b.setAttribute("aria-selected",b.getAttribute("data-view")===state.view);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".mnav button"),function(b){
+    var v=b.getAttribute("data-mnav");
+    var active=(state.view==="inbox"&&v===state.mview)||(state.view!=="inbox"&&v===state.view);
+    b.setAttribute("aria-selected",active);
+  });
+}
+var ICONS={
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+function renderStats(){
+  var un=state.applicants.filter(isUnanswered);
+  var longest=un.reduce(function(m,a){return Math.max(m,a.waitMins)},0);
+  var pend=pendingApprovals().length, due=followUpsDue().length;
+  var enrolled=state.applicants.filter(function(a){return a.stage===5}).length;
+  var cards=[
+    {cls:"red",icon:"alert",num:un.length,label:un.length?"Unanswered · longest wait "+longest+" min":"Unanswered — all replied",short:"Unanswered",filter:"unanswered"},
+    {cls:"amber",icon:"lock",num:pend,label:"Waiting for owner approval",short:"Approvals",filter:"approval"},
+    {cls:"blue",icon:"clock",num:due,label:"Follow-ups due today",short:"Follow-ups",filter:"followup"},
+    {cls:"green",icon:"users",num:enrolled,label:"Enrolled in this demo list",short:"Enrolled",filter:"all"}
+  ];
+  $("#stats").innerHTML=cards.map(function(c){
+    return '<button class="stat" data-statfilter="'+c.filter+'" aria-label="'+c.num+' '+esc(c.label)+'"><span class="ic '+c.cls+'">'+ICONS[c.icon]+'</span><span><b>'+c.num+'</b><span class="stat-label"><span class="lbl-full">'+esc(c.label)+'</span><span class="lbl-short">'+esc(c.short)+'</span></span></span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-statfilter]"),function(b){
+    b.addEventListener("click",function(){state.filter=b.getAttribute("data-statfilter");setView("inbox");setMView("inbox");renderAll({list:"top"})});
+  });
+}
+
+/* ================= scroll preservation =================
+   renderAll rebuilds each pane's HTML, which used to reset every scroll
+   position: reading up the thread, then assigning/staging/ noting, threw
+   you back to the bottom; scrolling the inbox or applicant panel and
+   tapping anything threw you back to the top. Capture positions before a
+   re-render and restore them after, unless the caller asks for top/bottom
+   (opening a chat, sending a message, changing a filter). */
+var scrollKeep={list:0,detail:0,thread:0,threadAtBottom:true};
+function captureScroll(){
+  var l=$("#chatList"),d=$("#detail"),t=$("#thread");
+  if(l)scrollKeep.list=l.scrollTop;
+  if(d)scrollKeep.detail=d.scrollTop;
+  if(t){scrollKeep.thread=t.scrollTop;
+        scrollKeep.threadAtBottom=(t.scrollHeight-t.scrollTop-t.clientHeight)<80;}
+}
+
+/* ================= inbox list ================= */
+var FILTERS=[
+  {id:"all",label:"All"},{id:"unanswered",label:"Unanswered"},{id:"mine",label:"Assigned to me"},
+  {id:"approval",label:"Waiting approval"},{id:"followup",label:"Follow-up due"}
+];
+function filtered(){
+  var me=currentUser().id, q=state.search.toLowerCase();
+  return state.applicants.filter(function(a){
+    if(q && (a.name+" "+a.course).toLowerCase().indexOf(q)<0) return false;
+    if(state.filter==="unanswered") return isUnanswered(a);
+    if(state.filter==="mine") return a.assignee===me;
+    if(state.filter==="approval") return a.approval&&a.approval.status==="pending";
+    if(state.filter==="followup") return a.followUp&&a.followUp.indexOf("Today")===0;
+    return true;
+  });
+}
+function tagsFor(a){
+  var t=[];
+  if(isUnanswered(a)) t.push('<span class="tag red">Waiting '+a.waitMins+' min</span>');
+  if(!a.assignee) t.push('<span class="tag red">Unassigned</span>');
+  else t.push('<span class="tag blue">'+esc(staffName(a.assignee).split(" ")[0])+'</span>');
+  if(a.approval&&a.approval.status==="pending") t.push('<span class="tag amber">Waiting for owner</span>');
+  if(a.approval&&(a.approval.status==="approved"||a.approval.status==="countered")&&!a.approval.sent) t.push('<span class="tag green">Decision ready to send</span>');
+  t.push('<span class="tag">'+esc(STAGES[a.stage])+'</span>');
+  if(a.followUp) t.push('<span class="tag">Follow-up: '+esc(a.followUp)+'</span>');
+  return t.join("");
+}
+function renderList(opts){
+  opts=opts||{};
+  $("#filters").innerHTML=FILTERS.map(function(f){
+    return '<button class="chip" data-filter="'+f.id+'" aria-pressed="'+(state.filter===f.id)+'">'+f.label+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
+    b.addEventListener("click",function(){state.filter=b.getAttribute("data-filter");renderAll({list:"top"})});
+  });
+  var list=filtered();
+  $("#inboxSub").textContent="· "+state.applicants.length+" applicants · one number · scroll ↓";
+  $("#chatList").innerHTML=list.length?list.map(function(a){
+    return '<button class="chatitem'+(a.id===state.selected?" sel":"")+(a.id===state.highlightId?" newflash":"")+'" data-chat="'+a.id+'">'
+      +'<span class="avatar" style="background:'+colorFor(a.id)+'">'+initials(a.name)+'</span>'
+      +'<span class="ci-main"><span class="ci-top"><span class="ci-name">'+esc(a.name)+'</span><span class="ci-time">'+esc(a.time)+'</span></span>'
+      +'<span class="ci-course">'+esc(a.course)+' · '+money(a.fee)+'</span>'
+      +'<span class="ci-prev">'+esc(lastMsg(a))+'</span>'
+      +'<span class="ci-tags">'+tagsFor(a)+'</span></span>'
+      +(a.unread?'<span class="unread">'+a.unread+'</span>':"")
+      +'</button>';
+  }).join(""):'<div class="empty">No enquiries match this filter.<br>Try “All” to see everyone.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chat]"),function(b){
+    b.addEventListener("click",function(){selectApplicant(b.getAttribute("data-chat"),true)});
+  });
+  if(opts.list==="top")$("#chatList").scrollTop=0; else $("#chatList").scrollTop=scrollKeep.list;
+}
+function selectApplicant(id,openChat){
+  state.selected=id; state.highlightId=null; state.approvalFormOpen=false;
+  var a=selected();
+  if(isUnanswered(a)) state.done.open=true;
+  if(openChat) setMView("chat");
+  renderAll({thread:"bottom",detail:"top"});
+}
+
+/* ================= chat thread ================= */
+function bubbleHtml(m,studentView){
+  if(m.from==="system") return studentView?"":'<div class="sysmsg"><span>'+esc(m.text)+'</span></div>';
+  if(m.from==="private") return studentView?"":'<div class="privmsg"><b class="lbl">Private — staff only</b>'+esc(m.text)+'</div>';
+  var out=m.from==="staff";
+  return '<div class="msgrow'+(out?" out":"")+'"><div class="bubble">'
+    +(out&&!studentView&&m.author?'<span class="author">'+esc(m.author)+' · via institute number</span>':"")
+    +esc(m.text)
+    +'<span class="meta">'+esc(m.time)+(out?" ✓✓":"")+'</span></div></div>';
+}
+function renderChat(opts){
+  opts=opts||{};
+  var a=selected(), me=currentUser();
+  var waiting=a.approval&&a.approval.status==="pending";
+  $("#chatCol").innerHTML=
+    '<div class="chat-head"><span class="avatar" style="background:'+colorFor(a.id)+'">'+initials(a.name)+'</span>'
+    +'<div class="who"><b>'+esc(a.name)+'</b><span class="who-line"><span class="mono">'+esc(a.phone)+'</span><span class="who-course"> · '+esc(a.course)+' · '+money(a.fee)+'</span></span></div>'
+    +(waiting?'<span class="tag amber">Waiting for owner</span>':"")
+    +'<button class="btn small" id="studentBtn"><span class="lbl-full">What student sees</span><span class="lbl-short">Student view</span></button></div>'
+    +'<div class="thread" id="thread"><div class="daychip"><span>Today · via BrightPath WhatsApp number</span></div>'
+    +a.messages.map(function(m){return bubbleHtml(m,false)}).join("")+'</div>'
+    +'<div class="quick">'+QUICK.map(function(q,i){return '<button class="chip" data-quick="'+i+'">'+esc(q.label)+'</button>'}).join("")+'</div>'
+    +'<div class="composer"><textarea id="composer" rows="1" placeholder="Reply via the institute number…" aria-label="Reply message"></textarea>'
+    +'<button class="sendbtn" id="sendBtn" aria-label="Send reply"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button></div>'
+    +'<div class="composer-note">Signed in as <b>'+esc(me.name)+'</b> ('+esc(me.role)+'). Your name is recorded internally; '+esc(a.name.split(" ")[0])+' only sees BrightPath Institute.</div>';
+  var th=$("#thread");
+  /* opening a chat or sending lands at the newest message; any other
+     re-render keeps your place if you had scrolled up to read */
+  if(opts.thread==="bottom"||(opts.thread!=="keep"&&scrollKeep.threadAtBottom))th.scrollTop=th.scrollHeight;
+  else th.scrollTop=scrollKeep.thread;
+  $("#studentBtn").addEventListener("click",openStudentView);
+  var composer=$("#composer");
+  function growComposer(){composer.style.height="auto";composer.style.height=Math.min(composer.scrollHeight,110)+"px"}
+  composer.addEventListener("input",growComposer);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-quick]"),function(b){
+    b.addEventListener("click",function(){
+      composer.value=QUICK[Number(b.getAttribute("data-quick"))].text; growComposer(); composer.focus();
+    });
+  });
+  $("#sendBtn").addEventListener("click",sendReply);
+  composer.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendReply()}
+  });
+}
+function sendReply(){
+  var c=$("#composer"), text=c.value.trim(); if(!text){c.focus();return}
+  var a=selected();
+  a.messages.push({from:"staff",author:currentUser().name,text:text,time:nowTime()});
+  a.unread=0; a.waitMins=0; a.time=nowTime();
+  toast("Reply sent from the institute's number. Recorded under "+currentUser().name+".");
+  renderAll({thread:"bottom"});
+  var nc=$("#composer"); if(nc)nc.focus();
+}
+
+/* ================= detail panel ================= */
+function approvalHtml(a){
+  var ap=a.approval, me=currentUser(), isOwner=state.role==="owner";
+  if(!ap){
+    if(!state.approvalFormOpen){
+      return '<p class="smalltxt">Student bargaining, or a question you cannot answer? Send it privately to the owner — the student never sees this.</p>'
+        +'<div class="btnrow"><button class="btn primary" id="reqOpenBtn">Request owner approval</button></div>'
+        +(isOwner?'<p class="smalltxt" style="margin-top:8px">You are the owner — you can also just reply with your decision in the chat.</p>':"");
+    }
+    var offer=a.suggestedOffer||Math.round(a.fee*0.85/50)*50;
+    return '<label class="flabel" for="offerInput">Price the student is asking for (GH₵)</label>'
+      +'<input class="input" id="offerInput" type="number" min="1" step="50" value="'+offer+'">'
+      +'<div id="offerMath"></div>'
+      +'<label class="flabel" for="reasonInput">Private note to the owner</label>'
+      +'<textarea class="input" id="reasonInput">'+esc(a.id==="akosua"?"She can pay the full GH₵2,800 today. Evening class still has seats.":"Student is keen and ready to pay a deposit this week.")+'</textarea>'
+      +'<div class="btnrow"><button class="btn" id="reqCancelBtn">Cancel</button><button class="btn primary" id="reqSendBtn">Send to owner privately</button></div>';
+  }
+  var pct=Math.round((1-ap.requested/a.fee)*100);
+  if(ap.status==="pending"){
+    var h='<div class="approval pending"><b class="head">'+ICONS.lock.replace("<svg",'<svg width="16" height="16"')+' Waiting for owner approval</b>'
+      +'<span class="strike">'+money(a.fee)+'</span> → <span class="amt">'+money(ap.requested)+'</span> <span class="smalltxt">('+pct+'% discount)</span><br>'
+      +'Requested by <b>'+esc(ap.by)+'</b> · '+esc(ap.time)+'<br><span class="smalltxt">“'+esc(ap.reason)+'”</span>';
+    if(isOwner){
+      h+='<div class="btnrow"><button class="btn primary" id="approveBtn">Approve '+money(ap.requested)+'</button>'
+        +'<button class="btn" id="counterBtn">Counter-offer</button>'
+        +'<button class="btn danger" id="declineBtn">Decline</button></div>'
+        +'<div id="counterBox" style="display:'+(state.counterOpen[a.id]?"block":"none")+'">'
+        +'<label class="flabel" for="counterInput">Your counter price (GH₵)</label>'
+        +'<input class="input" id="counterInput" type="number" min="1" step="50" value="'+(Math.round((ap.requested+a.fee)/2/50)*50)+'">'
+        +'<label class="flabel" for="counterCond">Condition (optional)</label>'
+        +'<input class="input" id="counterCond" type="text" placeholder="e.g. if she pays half today" value="if you pay half today">'
+        +'<div class="btnrow"><button class="btn primary" id="counterSendBtn">Confirm counter-offer</button></div></div>';
+    }else{
+      h+='<p class="smalltxt" style="margin:8px 0 0">Only the owner can approve a discount this size. Switch to <b>Mr Mensah · Owner</b> at the top to see his side. Meanwhile, keep the student warm:</p>'
+        +'<div class="btnrow"><button class="btn" id="holdingBtn">Send holding reply</button></div>';
+    }
+    return h+'</div>';
+  }
+  var cls=ap.status==="declined"?"declined":"approved";
+  var head=ap.status==="approved"?"Approved: "+money(ap.requested)
+          :ap.status==="countered"?"Counter-offer approved: "+money(ap.counter)
+          :"Declined — fee stays "+money(a.fee);
+  var h2='<div class="approval '+cls+'"><b class="head">'+ICONS.check.replace("<svg",'<svg width="16" height="16"')+' '+esc(head)+'</b>'
+    +'Decided by <b>'+esc(ap.decidedBy)+'</b> · '+esc(ap.decidedAt)+'<br>'
+    +'<span class="smalltxt">Requested by '+esc(ap.by)+': “'+esc(ap.reason)+'”</span>';
+  if(!ap.sent){
+    h2+='<div class="btnrow"><button class="btn primary" id="sendDecisionBtn">Send decision to student</button></div>'
+       +'<p class="smalltxt" style="margin:7px 0 0">This sends one WhatsApp message from the institute number. The approval discussion stays private.</p>';
+  }else{
+    h2+='<p class="smalltxt" style="margin:7px 0 0">✓ Sent to the student from the institute number. This decision is on the owner report.</p>';
+  }
+  return h2+'</div>';
+}
+function renderDetail(opts){
+  opts=opts||{};
+  var a=selected(), me=currentUser();
+  var myLimit=me.limit, myFloor=Math.round(a.fee*(1-myLimit/100));
+  var stageOpts=STAGES.map(function(s,i){return '<option value="'+i+'"'+(i===a.stage?" selected":"")+'>'+esc(s)+'</option>'}).join("");
+  var assignOpts='<option value="">Unassigned — needs an owner</option>'+STAFF.map(function(s){
+    return '<option value="'+s.id+'"'+(a.assignee===s.id?" selected":"")+'>'+esc(s.name)+' · '+esc(s.role)+'</option>';
+  }).join("");
+  $("#detail").innerHTML=
+    '<div class="detail-sec"><h3>Course &amp; fee</h3>'
+    +'<div class="kv"><span>Course</span><b>'+esc(a.course)+'</b></div>'
+    +'<div class="kv"><span>Listed fee</span><b>'+money(a.fee)+'</b></div>'
+    +'<div class="kv"><span>Source</span><b>'+esc(a.source)+'</b></div>'
+    +'<div class="kv"><span>Phone</span><b class="mono">'+esc(a.phone)+'</b></div>'
+    +'<div class="kv"><span>Your discount authority</span><b>'+(state.role==="owner"?"Full (owner)":"Up to "+myLimit+"% · floor "+money(myFloor))+'</b></div>'
+    +'</div>'
+    +'<div class="detail-sec"><h3>Owner approval — bargaining &amp; hard questions</h3>'+approvalHtml(a)+'</div>'
+    +'<div class="detail-sec"><h3>Assigned to</h3>'
+    +'<select class="input" id="assignSel" aria-label="Assign applicant">'+assignOpts+'</select>'
+    +'<p class="smalltxt" style="margin:7px 0 0">'+(a.assignee?esc(staffName(a.assignee))+" owns this enquiry. Everyone else can see it, so cover is easy when they are away.":"<b>Nobody owns this enquiry yet.</b> Assign it so it cannot be forgotten.")+'</p></div>'
+    +'<div class="detail-sec"><h3>Applicant stage</h3>'
+    +'<div class="stagebar">'+STAGES.map(function(s,i){return '<i class="'+(i<=a.stage?"on":"")+'"></i>'}).join("")+'</div>'
+    +'<select class="input" id="stageSel" aria-label="Applicant stage">'+stageOpts+'</select>'
+    +(a.stage<5?'<div class="btnrow"><button class="btn" id="advanceBtn">Move to “'+esc(STAGES[a.stage+1])+'” →</button></div>':"")
+    +'</div>'
+    +'<div class="detail-sec"><h3>Follow-up reminder</h3>'
+    +'<p class="smalltxt" style="margin:0 0 8px">'+(a.followUp?"Next follow-up: <b>"+esc(a.followUp)+"</b>. It will appear in the due list so "+esc(a.name.split(" ")[0])+" is never forgotten.":"No follow-up set. Set one and this applicant can never quietly go cold.")+'</p>'
+    +'<div class="btnrow"><button class="btn small" data-follow="Today, 4:00 pm">Today 4pm</button><button class="btn small" data-follow="Tomorrow, 9:00 am">Tomorrow 9am</button><button class="btn small" data-follow="Friday, 10:00 am">Friday</button></div></div>'
+    +'<div class="detail-sec"><h3>Private staff notes</h3>'
+    +(a.notes.length?a.notes.map(function(n){return '<div class="noteitem">'+esc(n.text)+'<small>'+esc(n.by)+' · '+esc(n.time)+' · student cannot see this</small></div>'}).join(""):'<p class="smalltxt">No notes yet.</p>')
+    +'<textarea class="input" id="noteInput" placeholder="Add a private note for the team…" aria-label="Private note"></textarea>'
+    +'<div class="btnrow"><button class="btn" id="noteBtn">Add private note</button></div></div>';
+  $("#detail").scrollTop=(opts.detail==="top")?0:scrollKeep.detail;
+  bindDetail(a);
+}
+function bindDetail(a){
+  $("#assignSel").addEventListener("change",function(e){
+    a.assignee=e.target.value||null;
+    if(a.assignee){state.done.assign=true;a.messages.push({from:"system",text:"Assigned to "+staffName(a.assignee)+" by "+currentUser().name,time:nowTime()});toast(a.name+" assigned to "+staffName(a.assignee)+".")}
+    renderAll();
+  });
+  $("#stageSel").addEventListener("change",function(e){setStage(a,Number(e.target.value))});
+  var adv=$("#advanceBtn"); if(adv)adv.addEventListener("click",function(){setStage(a,a.stage+1)});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-follow]"),function(b){
+    b.addEventListener("click",function(){a.followUp=b.getAttribute("data-follow");toast("Follow-up set for "+a.name+": "+a.followUp+".");renderAll()});
+  });
+  $("#noteBtn").addEventListener("click",function(){
+    var v=$("#noteInput").value.trim(); if(!v){$("#noteInput").focus();return}
+    a.notes.push({text:v,by:currentUser().name,time:nowTime()});
+    toast("Private note saved. The student cannot see it."); renderAll();
+  });
+  var open=$("#reqOpenBtn"); if(open)open.addEventListener("click",function(){state.approvalFormOpen=true;renderAll();var i=$("#offerInput");if(i)i.focus()});
+  var cancel=$("#reqCancelBtn"); if(cancel)cancel.addEventListener("click",function(){state.approvalFormOpen=false;renderAll()});
+  var offer=$("#offerInput");
+  if(offer){
+    var upd=function(){
+      var v=Number(offer.value)||0, pct=a.fee?Math.round((1-v/a.fee)*100):0;
+      var limit=currentUser().limit, over=pct>limit;
+      $("#offerMath").innerHTML='<div class="limitbar"><i class="'+(over?"over":"")+'" style="width:'+Math.min(100,Math.max(0,pct))+'%"></i></div>'
+        +'<p class="smalltxt" style="margin:0">'+money(a.fee)+' → <b>'+money(v)+'</b> is a <b>'+pct+'% discount</b>. '
+        +(over?"That is beyond your "+limit+"% authority, so the owner must approve it.":"That is within your "+limit+"% authority — you could approve it yourself, or still ask the owner.")+'</p>';
+    };
+    offer.addEventListener("input",upd); upd();
+  }
+  var reqSend=$("#reqSendBtn");
+  if(reqSend)reqSend.addEventListener("click",function(){
+    var v=Number($("#offerInput").value);
+    if(!v||v<=0){toast("Enter the price the student is asking for.");return}
+    a.approval={status:"pending",requested:v,reason:$("#reasonInput").value.trim()||"No note given.",by:currentUser().name,time:nowTime()};
+    a.messages.push({from:"private",text:"Approval requested: "+money(a.fee)+" → "+money(v)+". Sent privately to Mr Mensah. "+a.name.split(" ")[0]+" cannot see this.",time:nowTime()});
+    state.approvalFormOpen=false; state.done.request=true;
+    toast("Sent privately to the owner. Now switch to Mr Mensah at the top to decide.");
+    renderAll({thread:"bottom"});
+  });
+  var holding=$("#holdingBtn");
+  if(holding)holding.addEventListener("click",function(){
+    a.messages.push({from:"staff",author:currentUser().name,text:"Thank you for your patience — please give me a moment to confirm that for you.",time:nowTime()});
+    a.unread=0;a.waitMins=0; toast("Holding reply sent from the institute number."); renderAll({thread:"bottom"});
+  });
+  var approve=$("#approveBtn"); if(approve)approve.addEventListener("click",function(){decide(a,"approved")});
+  var decline=$("#declineBtn"); if(decline)decline.addEventListener("click",function(){decide(a,"declined")});
+  var counter=$("#counterBtn"); if(counter)counter.addEventListener("click",function(){state.counterOpen[a.id]=!state.counterOpen[a.id];renderAll();var i=$("#counterInput");if(i)i.focus()});
+  var counterSend=$("#counterSendBtn");
+  if(counterSend)counterSend.addEventListener("click",function(){
+    var v=Number($("#counterInput").value);
+    if(!v||v<=0){toast("Enter your counter price.");return}
+    decide(a,"countered",v,$("#counterCond").value.trim());
+  });
+  var sendDec=$("#sendDecisionBtn"); if(sendDec)sendDec.addEventListener("click",function(){sendDecision(a)});
+}
+function setStage(a,stage){
+  a.stage=Math.max(0,Math.min(5,stage));
+  a.messages.push({from:"system",text:a.name+" moved to “"+STAGES[a.stage]+"” by "+currentUser().name,time:nowTime()});
+  toast(a.name+" is now: "+STAGES[a.stage]+".");
+  renderAll();
+}
+function decide(a,kind,counter,condition){
+  var ap=a.approval; ap.status=kind; ap.decidedBy="Mr Mensah"; ap.decidedAt=nowTime();
+  if(kind==="countered"){ap.counter=counter;ap.condition=condition}
+  a.messages.push({from:"private",text:"Owner decision: "+(kind==="approved"?"approved "+money(ap.requested):kind==="countered"?"counter-offer "+money(counter)+(condition?" ("+condition+")":""):"declined — fee stays "+money(a.fee))+". Not yet sent to the student.",time:nowTime()});
+  state.log.unshift({text:(kind==="approved"?money(ap.requested)+" approved":kind==="countered"?money(counter)+" counter-offer approved":"Discount declined, fee stays "+money(a.fee))+" for "+a.name+" ("+a.course+"). Requested by "+ap.by+".",by:"Mr Mensah",time:"Today "+nowTime(),kind:kind});
+  state.done.decide=true;
+  toast("Decision recorded privately. Now send it to "+a.name.split(" ")[0]+".");
+  renderAll();
+}
+function sendDecision(a){
+  var ap=a.approval, first=a.name.split(" ")[0], text;
+  if(ap.status==="approved") text="Good news, "+first+"! We have approved "+money(ap.requested)+" for you (instead of "+money(a.fee)+"). Please pay to reserve your seat for the next intake, and I will confirm here right away.";
+  else if(ap.status==="countered") text="Hello "+first+", thank you for your patience. We cannot do "+money(ap.requested)+", but we can offer you "+money(ap.counter)+" (instead of "+money(a.fee)+")"+(ap.condition?" "+ap.condition:"")+". Shall I reserve your seat at that price?";
+  else text="Hello "+first+", thank you for asking. We are not able to reduce the fee below "+money(a.fee)+" for this intake, but you can secure your seat with a deposit and spread the balance over the first month. Would that help?";
+  a.messages.push({from:"staff",author:currentUser().name,text:text,time:nowTime()});
+  ap.sent=true; a.messages.forEach(function(m){if(m.from==="private")m.text=m.text.replace("Not yet sent to the student.","Sent to the student ✓")}); a.unread=0; a.waitMins=0; a.time=nowTime();
+  if(ap.status!=="declined"&&a.stage<4){a.stage=4}
+  state.done.send=true;
+  toast("Offer sent from the institute's one WhatsApp number.");
+  setMView("chat"); renderAll({thread:"bottom"});
+}
+
+/* ================= pipeline ================= */
+function renderPipe(){
+  $("#pipe").innerHTML=STAGES.map(function(s,i){
+    var items=state.applicants.filter(function(a){return a.stage===i});
+    var value=items.reduce(function(t,a){return t+a.fee},0);
+    return '<div class="pcol"><h3>'+esc(s)+'<span class="tag '+(i===5?"green":"blue")+'">'+items.length+'</span></h3>'
+      +'<div class="psub">'+(items.length?money(value)+" in course fees":"No applicants here")+'</div>'
+      +(items.length?items.map(function(a){
+        return '<div class="pcard"><button data-open="'+a.id+'" style="all:unset;cursor:pointer;display:block;width:100%;min-height:36px" aria-label="Open '+esc(a.name)+'"><b>'+esc(a.name)+'</b><span>'+esc(a.course)+' · '+money(a.fee)+'</span><span>'+(a.assignee?"Owner: "+esc(staffName(a.assignee)):"⚠ Unassigned")+(a.followUp?" · Follow-up "+esc(a.followUp):"")+'</span></button>'
+          +'<span class="ci-tags">'+tagsFor(a)+'</span>'
+          +'<div class="move">'+(i>0?'<button data-move="'+a.id+':-1">← Back</button>':"")+(i<5?'<button data-move="'+a.id+':1">Next stage →</button>':"")+'</div></div>';
+      }).join(""):'<p class="smalltxt">—</p>')
+      +'</div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"),function(b){
+    b.addEventListener("click",function(){setView("inbox");selectApplicant(b.getAttribute("data-open"),true)});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-move]"),function(b){
+    b.addEventListener("click",function(){
+      var parts=b.getAttribute("data-move").split(":");
+      var a=state.applicants.filter(function(x){return x.id===parts[0]})[0];
+      a.stage=Math.max(0,Math.min(5,a.stage+Number(parts[1])));
+      toast(a.name+" moved to "+STAGES[a.stage]+"."); renderAll();
+    });
+  });
+}
+
+/* ================= report ================= */
+function renderReport(){
+  var un=state.applicants.filter(isUnanswered);
+  var pend=pendingApprovals();
+  var funnel=[["Enquiries received",124],["Interested (replied & engaged)",86],["Applied",47],["Documents complete",34],["Fee pending",26],["Enrolled",18]];
+  var max=124;
+  var staffRows=STAFF.slice(0,3).map(function(s){
+    var mine=state.applicants.filter(function(a){return a.assignee===s.id});
+    var waiting=mine.filter(isUnanswered).length;
+    var enrolled=mine.filter(function(a){return a.stage===5}).length;
+    return '<tr><td><b>'+esc(s.name)+'</b><br><span class="smalltxt">'+esc(s.role)+'</span></td><td>'+mine.length+'</td><td>'+waiting+'</td><td>'+enrolled+'</td></tr>';
+  }).join("");
+  var alerts=[];
+  un.forEach(function(a){alerts.push({cls:"red",icon:"alert",id:a.id,text:"<b>"+esc(a.name)+"</b> has waited "+a.waitMins+" min"+(a.assignee?" (assigned to "+esc(staffName(a.assignee))+")":" with <b>nobody assigned</b>")+". Tap to open."})});
+  pend.forEach(function(a){alerts.push({cls:"amber",icon:"lock",id:a.id,text:"<b>"+esc(a.name)+"</b>: discount to "+money(a.approval.requested)+" is waiting for your decision."})});
+  followUpsDue().forEach(function(a){alerts.push({cls:"blue",icon:"clock",id:a.id,text:"Follow-up due today: <b>"+esc(a.name)+"</b> ("+esc(a.followUp)+"), owned by "+esc(staffName(a.assignee))+". "})});
+  $("#report").innerHTML=
+    '<div class="rcard"><h3>Needs your attention</h3><p class="sub">Live from the demo inbox. In the real product, unanswered enquiries alert you after 10 minutes during working hours.</p>'
+    +(alerts.length?alerts.map(function(al){return '<button class="alertline" data-alert="'+al.id+'"><span class="ic '+al.cls+'">'+ICONS[al.icon]+'</span><span>'+al.text+'</span></button>'}).join(""):'<p class="smalltxt">All clear — every enquiry is answered and assigned.</p>')
+    +'</div>'
+    +'<div class="rcard"><h3>This intake at a glance</h3><p class="sub">Sample figures for the demo, showing the report an owner would see each week.</p>'
+    +'<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px"><div><div class="bigstat">6 min</div><span class="smalltxt">Average first reply<br>(was ~2 hours on one phone)</span></div>'
+    +'<div><div class="bigstat">18</div><span class="smalltxt">Students enrolled<br>from 124 enquiries</span></div>'
+    +'<div><div class="bigstat">0</div><span class="smalltxt">Enquiries lost<br>unassigned this week</span></div></div>'
+    +funnel.map(function(f){return '<div class="funnel-row"><div class="fr-top">'+esc(f[0])+'<span>'+f[1]+'</span></div><div class="bar"><i style="width:'+Math.round(f[1]/max*100)+'%"></i></div></div>'}).join("")
+    +'</div>'
+    +'<div class="rcard"><h3>Team workload</h3><p class="sub">Who owns what right now — visible because everyone signs in with their own account.</p>'
+    +'<table><thead><tr><th>Staff</th><th>Applicants</th><th>Waiting</th><th>Enrolled</th></tr></thead><tbody>'+staffRows+'</tbody></table>'
+    +'<p class="smalltxt" style="margin-top:10px">Staff can approve up to 10% discount themselves. Anything more needs you — so no money promise is ever made behind your back.</p></div>'
+    +'<div class="rcard"><h3>Discount decisions on record</h3><p class="sub">Every bargain: who asked, who approved, final price. No more “but your staff promised me…” disputes.</p>'
+    +state.log.map(function(l){return '<div class="logitem"><span class="tag '+(l.kind==="declined"?"red":"green")+'">'+esc(l.kind)+'</span> '+esc(l.text)+'<small>Decided by '+esc(l.by)+' · '+esc(l.time)+'</small></div>'}).join("")
+    +'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-alert]"),function(b){
+    b.addEventListener("click",function(){setView("inbox");selectApplicant(b.getAttribute("data-alert"),true)});
+  });
+}
+
+/* ================= student view ================= */
+function openStudentView(){
+  var a=selected();
+  $("#studentThread").innerHTML='<div class="daychip"><span>Today</span></div>'
+    +a.messages.map(function(m){return bubbleHtml(m,true)}).join("")
+    +'<p class="smalltxt" style="text-align:center;margin-top:12px">Messages are end-to-end encrypted</p>';
+  $("#studentOverlay").classList.add("open");
+  var t=$("#studentThread"); t.scrollTop=t.scrollHeight;
+}
+$("#studentClose").addEventListener("click",function(){$("#studentOverlay").classList.remove("open")});
+$("#studentOverlay").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#studentOverlay").classList.remove("open")});
+
+/* ================= navigation ================= */
+function setView(v){
+  state.view=v;
+  ["inbox","pipeline","report"].forEach(function(x){$("#view-"+x).classList.toggle("active",x===v)});
+  if(v==="report")state.done.report=true;
+  renderAll();
+}
+function setMView(v){state.mview=v;$("#grid").setAttribute("data-mview",v);renderHeader()}
+function setRole(r){
+  state.role=r;
+  toast(r==="owner"?"You are now Mr Mensah, the owner. Approvals are yours to decide.":"You are now Ama, an admissions officer (10% discount authority).");
+  renderAll();
+}
+$("#roleStaff").addEventListener("click",function(){setRole("staff")});
+$("#roleOwner").addEventListener("click",function(){setRole("owner")});
+Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"),function(b){
+  b.addEventListener("click",function(){setView(b.getAttribute("data-view"))});
+});
+Array.prototype.forEach.call(document.querySelectorAll(".mnav button"),function(b){
+  b.addEventListener("click",function(){
+    var v=b.getAttribute("data-mnav");
+    if(v==="pipeline"||v==="report")setView(v);
+    else{setView("inbox");setMView(v)}
+  });
+});
+$("#search").addEventListener("input",function(e){state.search=e.target.value;renderList()});
+$("#simulateBtn").addEventListener("click",function(){
+  var t=NEW_ENQUIRIES[state.newIdx%NEW_ENQUIRIES.length]; state.newIdx++;
+  var id="new"+state.newIdx+"_"+Date.now();
+  state.applicants.unshift({id:id,name:t.name,phone:t.phone,course:t.course,fee:t.fee,stage:0,assignee:null,
+    unread:1,waitMins:0,time:nowTime(),followUp:null,source:t.source,
+    messages:[{from:"student",text:t.text,time:nowTime()}],notes:[],approval:null});
+  state.filter="all"; state.search=""; $("#search").value=""; state.highlightId=id; setView("inbox"); setMView("inbox");
+  toast("New WhatsApp enquiry from "+t.name+" — unassigned. The 10-minute alert clock has started.");
+  renderAll({list:"top"});
+});
+$("#chromeToggle").addEventListener("click",function(){
+  var collapsed=document.body.classList.toggle("chrome-collapsed");
+  this.setAttribute("aria-expanded",String(!collapsed));
+  this.innerHTML=collapsed?'<span class="lbl-full">Show guide</span><span class="lbl-short">Show</span>':'<span class="lbl-full">Hide guide</span><span class="lbl-short">Hide</span>';
+});
+$("#resetBtn").addEventListener("click",function(){
+  resetState(); $("#search").value=""; document.body.classList.remove("chrome-collapsed"); var ct=$("#chromeToggle"); ct.setAttribute("aria-expanded","true"); ct.innerHTML='<span class="lbl-full">Hide guide</span><span class="lbl-short">Hide</span>';
+  ["inbox","pipeline","report"].forEach(function(x){$("#view-"+x).classList.toggle("active",x==="inbox")});
+  $("#grid").setAttribute("data-mview","inbox");
+  toast("Demo reset. Start at step 1.");
+  renderAll({list:"top",detail:"top",thread:"bottom"});
+});
+
+/* ================= render all ================= */
+function renderAll(opts){
+  opts=opts||{};
+  if(!opts.list)opts.list="keep";
+  captureScroll();
+  renderHeader(); renderWalk(); renderStats(); renderList(opts); renderChat(opts); renderDetail(opts);
+  if(state.view==="pipeline")renderPipe();
+  if(state.view==="report")renderReport();
+}
+renderAll({thread:"bottom"});
+</script>
+</body>
+</html>
