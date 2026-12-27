@@ -134,6 +134,9 @@ main{flex:1;min-height:0;width:100%;max-width:1600px;margin:0 auto;padding:8px 1
 /* inbox */
 .search{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.autobar{margin-top:8px;background:color-mix(in srgb,var(--green) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--green) 35%,transparent);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.45}
+.autobar b{color:var(--green)}
+.autobar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25d366;margin-right:6px;vertical-align:1px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--muted);min-height:30px}
 .chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
 @media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#06231c}}
@@ -444,6 +447,7 @@ tr:last-child td{border-bottom:0}
           <h2>Enquiries <span class="smalltxt" id="inboxSub"></span></h2>
           <input class="search" id="search" type="search" placeholder="Search name or course…" aria-label="Search enquiries">
           <div class="filters" id="filters"></div>
+          <div class="autobar" id="autoBar" role="status"></div>
         </div>
         <div class="col-body" id="chatList"></div>
       </div>
@@ -516,20 +520,21 @@ var QUICK = [
 function seed(){
   return [
     {id:"kofi", name:"Kofi Boateng", phone:"+233 24 555 0182", course:"Web Development (12 weeks)", fee:4500,
-     stage:0, assignee:null, unread:2, waitMins:18, time:"09:42", followUp:null, source:"Instagram ad",
+     stage:0, assignee:"efua", autoAssigned:true, unread:2, waitMins:18, time:"09:42", followUp:null, source:"Instagram ad",
      messages:[
        {from:"student", text:"Good morning. Please I saw your advert for the web development course. When does the next class start?", time:"09:41"},
-       {from:"student", text:"And can I pay in instalments? I am working so weekends only.", time:"09:42"}
+       {from:"student", text:"And can I pay in instalments? I am working so weekends only.", time:"09:42"},
+       {from:"system", text:"Automatically assigned to Efua Owusu — next in rotation among staff on duty. Efua was notified instantly; no one had to claim this chat.", time:"09:42"}
      ], notes:[], approval:null},
     {id:"akosua", name:"Akosua Frimpong", phone:"+233 55 555 0147", course:"Data Analytics (8 weeks)", fee:3500,
-     stage:1, assignee:"ama", unread:1, waitMins:4, time:"09:56", followUp:"Today, 4:00 pm", source:"Google search",
+     stage:1, assignee:"ama", autoAssigned:true, unread:1, waitMins:4, time:"09:56", followUp:"Today, 4:00 pm", source:"Google search",
      messages:[
        {from:"student", text:"Hello, please how much is the Data Analytics course?", time:"09:31"},
        {from:"staff", author:"Ama Serwaa", text:"Hello Akosua, welcome to BrightPath. Data Analytics (8 weeks, evening classes) is GH₵3,500. Our next intake starts Monday 12 January, and you can pay a deposit to reserve your seat.", time:"09:34"},
        {from:"student", text:"Thank you. Please GH₵3,500 is a bit high for me. Can I pay GH₵2,800? I can pay the full amount today if you agree.", time:"09:56"}
      ], notes:[{text:"Works at a bank in Osu. Needs evening class. Very keen — asked about laptop requirements.", by:"Ama Serwaa", time:"09:40"}], approval:null, suggestedOffer:2800},
     {id:"yaw", name:"Yaw Darko", phone:"+233 20 555 0119", course:"UI/UX Design (10 weeks)", fee:4200,
-     stage:2, assignee:"efua", unread:0, waitMins:0, time:"09:18", followUp:"Tomorrow, 9:00 am", source:"Referral",
+     stage:2, assignee:"efua", autoAssigned:true, unread:0, waitMins:0, time:"09:18", followUp:"Tomorrow, 9:00 am", source:"Referral",
      messages:[
        {from:"student", text:"I have filled the application form online. Please what next?", time:"08:57"},
        {from:"staff", author:"Efua Owusu", text:"Well done, Yaw. Please send your Ghana Card here so we can complete your file. The fee is GH₵4,200, payable in two parts.", time:"09:02"},
@@ -538,27 +543,28 @@ function seed(){
      ], notes:[{text:"Sister (Abena Darko) completed UI/UX in March. Application form received.", by:"Efua Owusu", time:"09:10"}],
      approval:{status:"pending", requested:3800, reason:"Sister is a past student. He has already applied and can pay deposit this week.", by:"Efua Owusu", time:"09:21"}},
     {id:"esi", name:"Esi Arthur", phone:"+233 27 555 0163", course:"Makeup Artistry (6 weeks)", fee:5000,
-     stage:3, assignee:"ama", unread:0, waitMins:0, time:"08:47", followUp:"Today, 2:00 pm", source:"TikTok",
+     stage:3, assignee:"ama", autoAssigned:true, unread:0, waitMins:0, time:"08:47", followUp:"Today, 2:00 pm", source:"TikTok",
      messages:[
        {from:"student", text:"Please I have sent my Ghana Card. The certificate photo is not clear, I will resend.", time:"08:44"},
        {from:"staff", author:"Ama Serwaa", text:"Received, thank you Esi. Please resend the certificate when you can — after that we will send your payment details.", time:"08:47"}
      ], notes:[], approval:null},
     {id:"kwabena", name:"Kwabena Osei", phone:"+233 54 555 0128", course:"Digital Marketing (6 weeks)", fee:2800,
-     stage:4, assignee:"kwame", unread:0, waitMins:0, time:"Yesterday", followUp:"Today, 11:00 am", source:"Walk-in",
+     stage:4, assignee:"kwame", autoAssigned:true, unread:0, waitMins:0, time:"Yesterday", followUp:"Today, 11:00 am", source:"Walk-in",
      messages:[
        {from:"student", text:"I will pay the deposit tomorrow morning through MoMo please.", time:"Yesterday 16:20"},
        {from:"staff", author:"Kwame Asante", text:"Perfect, Kwabena. Your seat is held until tomorrow noon. I will confirm here as soon as it reflects.", time:"Yesterday 16:24"}
      ], notes:[{text:"Deposit of GH₵1,000 promised by tomorrow noon. Seat held.", by:"Kwame Asante", time:"Yesterday"}], approval:null},
     {id:"adjoa", name:"Adjoa Mensima", phone:"+233 26 555 0175", course:"Data Analytics (8 weeks)", fee:3500,
-     stage:5, assignee:"efua", unread:0, waitMins:0, time:"Yesterday", followUp:null, source:"Referral",
+     stage:5, assignee:"efua", autoAssigned:true, unread:0, waitMins:0, time:"Yesterday", followUp:null, source:"Referral",
      messages:[
        {from:"student", text:"Payment done please. I have sent the MoMo screenshot.", time:"Yesterday 13:05"},
        {from:"staff", author:"Efua Owusu", text:"Confirmed — welcome aboard, Adjoa! You are enrolled for the 12 January intake. Orientation details will follow here.", time:"Yesterday 13:11"}
      ], notes:[], approval:null},
     {id:"nana", name:"Nana Yaa Cole", phone:"+233 59 555 0134", course:"Human Resource Certificate", fee:3200,
-     stage:1, assignee:null, unread:1, waitMins:9, time:"09:51", followUp:null, source:"Facebook ad",
+     stage:1, assignee:"kwame", autoAssigned:true, unread:1, waitMins:9, time:"09:51", followUp:null, source:"Facebook ad",
      messages:[
-       {from:"student", text:"Please do you offer the HR certificate on Saturdays? I work full time.", time:"09:51"}
+       {from:"student", text:"Please do you offer the HR certificate on Saturdays? I work full time.", time:"09:51"},
+       {from:"system", text:"Automatically assigned to Kwame Asante — next in rotation among staff on duty. Kwame was notified instantly.", time:"09:51"}
      ], notes:[], approval:null}
   ];
 }
@@ -576,7 +582,7 @@ var state;
 function resetState(){
   state = {
     role:"staff", view:"inbox", mview:"inbox", filter:"all", search:"",
-    selected:"akosua", applicants:seed(), newIdx:0,
+    selected:"akosua", applicants:seed(), newIdx:0, rotation:0,
     approvalFormOpen:false, counterOpen:{}, highlightId:null,
     done:{open:false, assign:false, request:false, decide:false, send:false, report:false},
     log:[
@@ -593,6 +599,25 @@ function money(n){return "GH₵"+Number(n).toLocaleString("en-GH")}
 function initials(name){return name.split(" ").map(function(w){return w[0]}).slice(0,2).join("").toUpperCase()}
 function colorFor(id){var h=0;for(var i=0;i<id.length;i++)h+=id.charCodeAt(i);return AV_COLORS[h%AV_COLORS.length]}
 function staffName(id){if(!id)return "Unassigned";var s=STAFF.filter(function(x){return x.id===id})[0];return s?s.name:id}
+/* Automatic assignment: new enquiries go, in turn, to the on-duty staff
+   member with the fewest open (not yet enrolled) applicants. The owner is
+   never in the rotation; manual reassign stays available as an override. */
+var AUTO_POOL=["ama","efua","kwame"];
+function peekAutoAssignee(){
+  var counts={}; AUTO_POOL.forEach(function(id){counts[id]=0});
+  state.applicants.forEach(function(a){if(a.assignee&&counts.hasOwnProperty(a.assignee)&&a.stage<5)counts[a.assignee]++});
+  var min=Math.min.apply(null,AUTO_POOL.map(function(id){return counts[id]}));
+  for(var i=0;i<AUTO_POOL.length;i++){
+    var id=AUTO_POOL[(state.rotation+i)%AUTO_POOL.length];
+    if(counts[id]===min)return id;
+  }
+  return AUTO_POOL[0];
+}
+function pickAutoAssignee(){
+  var id=peekAutoAssignee();
+  state.rotation=(AUTO_POOL.indexOf(id)+1)%AUTO_POOL.length;
+  return id;
+}
 function currentUser(){return state.role==="owner"?STAFF[3]:STAFF[0]}
 function selected(){return state.applicants.filter(function(a){return a.id===state.selected})[0]||state.applicants[0]}
 function nowTime(){var d=new Date();var h=d.getHours(),m=d.getMinutes();return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}
@@ -605,8 +630,8 @@ function lastMsg(a){var m=a.messages[a.messages.length-1];return m?m.text:""}
 
 /* ================= walkthrough ================= */
 var STEPS=[
-  {key:"open", label:"1 · Open unanswered", short:"1 · Open", hint:"<b>Start here:</b> three enquiries are waiting. Open Kofi's chat — it has waited 18 minutes with nobody assigned."},
-  {key:"assign", label:"2 · Assign", short:"2 · Assign", hint:"<b>Assign the chat</b> to a staff member in the Applicant panel, so two people never reply at once and nobody forgets it."},
+  {key:"open", label:"1 · Open unanswered", short:"1 · Open", hint:"<b>Start here:</b> three enquiries are waiting — but none is unassigned. Open Kofi's chat: it was <b>auto-assigned to Efua</b> the moment it arrived, so she (and the owner) get alerted at 18 minutes."},
+  {key:"assign", label:"2 · Auto-assign", short:"2 · Auto", hint:"Assignment is <b>automatic</b>: tap <b>+ New enquiry</b> at the top (or this step) and watch it land with the next staff member on duty instantly — nothing sits in an unassigned pile. The owner can still reassign if someone is away."},
   {key:"request", label:"3 · Request approval", short:"3 · Approve", hint:"Akosua is bargaining: GH₵3,500 → GH₵2,800. Ama can only approve 10% herself, so <b>request owner approval</b> from her Applicant panel."},
   {key:"decide", label:"4 · Owner decides", short:"4 · Decide", hint:"Now <b>switch to Mr Mensah (Owner)</b> at the top and approve, counter, or decline — privately. The student sees none of this."},
   {key:"send", label:"5 · Send offer", short:"5 · Send", hint:"Decision made. <b>Send it to the student</b> — it arrives from the institute's one WhatsApp number. Try “What student sees”."},
@@ -626,7 +651,7 @@ function renderWalk(){
 }
 function goStep(key){
   if(key==="open"){var u=state.applicants.filter(isUnanswered)[0];if(u)selectApplicant(u.id,true)}
-  else if(key==="assign"){var u2=state.applicants.filter(function(a){return !a.assignee})[0]||selected();selectApplicant(u2.id,false);setMView("detail");var s=$("#assignSel");if(s)s.focus()}
+  else if(key==="assign"){if(state.done.assign){selectApplicant(state.applicants[0].id,true)}else{simulateNewEnquiry()}}
   else if(key==="request"){selectApplicant("akosua",false);setMView("detail");state.approvalFormOpen=true;renderAll();var i=$("#offerInput");if(i)i.focus()}
   else if(key==="decide"){setRole("owner");var p=pendingApprovals()[0];if(p)selectApplicant(p.id,false);setMView("detail")}
   else if(key==="send"){var d=state.applicants.filter(function(a){return a.approval&&(a.approval.status==="approved"||a.approval.status==="countered"||a.approval.status==="declined")&&!a.approval.sent})[0];if(d){selectApplicant(d.id,false);setMView("detail")}else toast("No decision waiting to be sent yet — finish step 4 first.")}
@@ -714,7 +739,7 @@ function tagsFor(a){
   var t=[];
   if(isUnanswered(a)) t.push('<span class="tag red">Waiting '+a.waitMins+' min</span>');
   if(!a.assignee) t.push('<span class="tag red">Unassigned</span>');
-  else t.push('<span class="tag blue">'+esc(staffName(a.assignee).split(" ")[0])+'</span>');
+  else t.push('<span class="tag blue">'+(a.autoAssigned?"Auto · ":"")+esc(staffName(a.assignee).split(" ")[0])+'</span>');
   if(a.approval&&a.approval.status==="pending") t.push('<span class="tag amber">Waiting for owner</span>');
   if(a.approval&&(a.approval.status==="approved"||a.approval.status==="countered")&&!a.approval.sent) t.push('<span class="tag green">Decision ready to send</span>');
   t.push('<span class="tag">'+esc(STAGES[a.stage])+'</span>');
@@ -729,6 +754,7 @@ function renderList(opts){
   Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
     b.addEventListener("click",function(){state.filter=b.getAttribute("data-filter");renderAll({list:"top"})});
   });
+  $("#autoBar").innerHTML='<span class="dot"></span><b>Auto-assign ON</b> — new enquiries go in turn to Ama, Efua &amp; Kwame on duty, balancing open applicants. <b>Next enquiry → '+esc(staffName(peekAutoAssignee()))+'</b>';
   var list=filtered();
   $("#inboxSub").textContent="· "+state.applicants.length+" applicants · one number · scroll ↓";
   $("#chatList").innerHTML=list.length?list.map(function(a){
@@ -866,7 +892,7 @@ function renderDetail(opts){
   var a=selected(), me=currentUser();
   var myLimit=me.limit, myFloor=Math.round(a.fee*(1-myLimit/100));
   var stageOpts=STAGES.map(function(s,i){return '<option value="'+i+'"'+(i===a.stage?" selected":"")+'>'+esc(s)+'</option>'}).join("");
-  var assignOpts='<option value="">Unassigned — needs an owner</option>'+STAFF.map(function(s){
+  var assignOpts=STAFF.map(function(s){
     return '<option value="'+s.id+'"'+(a.assignee===s.id?" selected":"")+'>'+esc(s.name)+' · '+esc(s.role)+'</option>';
   }).join("");
   $("#detail").innerHTML=
@@ -878,9 +904,11 @@ function renderDetail(opts){
     +'<div class="kv"><span>Your discount authority</span><b>'+(state.role==="owner"?"Full (owner)":"Up to "+myLimit+"% · floor "+money(myFloor))+'</b></div>'
     +'</div>'
     +'<div class="detail-sec"><h3>Owner approval — bargaining &amp; hard questions</h3>'+approvalHtml(a)+'</div>'
-    +'<div class="detail-sec"><h3>Assigned to</h3>'
-    +'<select class="input" id="assignSel" aria-label="Assign applicant">'+assignOpts+'</select>'
-    +'<p class="smalltxt" style="margin:7px 0 0">'+(a.assignee?esc(staffName(a.assignee))+" owns this enquiry. Everyone else can see it, so cover is easy when they are away.":"<b>Nobody owns this enquiry yet.</b> Assign it so it cannot be forgotten.")+'</p></div>'
+    +'<div class="detail-sec"><h3>Assigned to · automatic</h3>'
+    +'<p style="margin:0 0 4px"><b>'+esc(staffName(a.assignee))+'</b> '+(a.autoAssigned?'<span class="tag green">Auto-assigned</span>':'<span class="tag amber">Manually reassigned</span>')+'</p>'
+    +'<p class="smalltxt" style="margin:0 0 8px">'+(a.autoAssigned?"Assigned automatically the moment this enquiry arrived — next in rotation among staff on duty, balancing open applicants — and "+esc(staffName(a.assignee).split(" ")[0])+" was notified instantly. Nobody had to claim it.":"Moved here manually as an override. New enquiries still auto-assign in turn.")+' Everyone can see the full history, so cover is easy.</p>'
+    +'<label class="flabel" for="assignSel" style="margin-top:0">Reassign only if they are away</label>'
+    +'<select class="input" id="assignSel" aria-label="Reassign applicant">'+assignOpts+'</select></div>'
     +'<div class="detail-sec"><h3>Applicant stage</h3>'
     +'<div class="stagebar">'+STAGES.map(function(s,i){return '<i class="'+(i<=a.stage?"on":"")+'"></i>'}).join("")+'</div>'
     +'<select class="input" id="stageSel" aria-label="Applicant stage">'+stageOpts+'</select>'
@@ -898,8 +926,11 @@ function renderDetail(opts){
 }
 function bindDetail(a){
   $("#assignSel").addEventListener("change",function(e){
-    a.assignee=e.target.value||null;
-    if(a.assignee){state.done.assign=true;a.messages.push({from:"system",text:"Assigned to "+staffName(a.assignee)+" by "+currentUser().name,time:nowTime()});toast(a.name+" assigned to "+staffName(a.assignee)+".")}
+    var next=e.target.value;
+    if(!next||next===a.assignee){renderAll();return}
+    a.assignee=next; a.autoAssigned=false;
+    a.messages.push({from:"system",text:"Reassigned to "+staffName(next)+" by "+currentUser().name+" (manual override — new enquiries still auto-assign). Full history moved with the applicant.",time:nowTime()});
+    toast(a.name+" reassigned to "+staffName(next)+". They see the full history — no starting again.");
     renderAll();
   });
   $("#stageSel").addEventListener("change",function(e){setStage(a,Number(e.target.value))});
@@ -987,7 +1018,7 @@ function renderPipe(){
     return '<div class="pcol"><h3>'+esc(s)+'<span class="tag '+(i===5?"green":"blue")+'">'+items.length+'</span></h3>'
       +'<div class="psub">'+(items.length?money(value)+" in course fees":"No applicants here")+'</div>'
       +(items.length?items.map(function(a){
-        return '<div class="pcard"><button data-open="'+a.id+'" style="all:unset;cursor:pointer;display:block;width:100%;min-height:36px" aria-label="Open '+esc(a.name)+'"><b>'+esc(a.name)+'</b><span>'+esc(a.course)+' · '+money(a.fee)+'</span><span>'+(a.assignee?"Owner: "+esc(staffName(a.assignee)):"⚠ Unassigned")+(a.followUp?" · Follow-up "+esc(a.followUp):"")+'</span></button>'
+        return '<div class="pcard"><button data-open="'+a.id+'" style="all:unset;cursor:pointer;display:block;width:100%;min-height:36px" aria-label="Open '+esc(a.name)+'"><b>'+esc(a.name)+'</b><span>'+esc(a.course)+' · '+money(a.fee)+'</span><span>'+(a.assignee?"Owner: "+esc(staffName(a.assignee))+(a.autoAssigned?" (auto)":""):"⚠ Unassigned")+(a.followUp?" · Follow-up "+esc(a.followUp):"")+'</span></button>'
           +'<span class="ci-tags">'+tagsFor(a)+'</span>'
           +'<div class="move">'+(i>0?'<button data-move="'+a.id+':-1">← Back</button>':"")+(i<5?'<button data-move="'+a.id+':1">Next stage →</button>':"")+'</div></div>';
       }).join(""):'<p class="smalltxt">—</p>')
@@ -1019,7 +1050,7 @@ function renderReport(){
     return '<tr><td><b>'+esc(s.name)+'</b><br><span class="smalltxt">'+esc(s.role)+'</span></td><td>'+mine.length+'</td><td>'+waiting+'</td><td>'+enrolled+'</td></tr>';
   }).join("");
   var alerts=[];
-  un.forEach(function(a){alerts.push({cls:"red",icon:"alert",id:a.id,text:"<b>"+esc(a.name)+"</b> has waited "+a.waitMins+" min"+(a.assignee?" (assigned to "+esc(staffName(a.assignee))+")":" with <b>nobody assigned</b>")+". Tap to open."})});
+  un.forEach(function(a){alerts.push({cls:"red",icon:"alert",id:a.id,text:"<b>"+esc(a.name)+"</b> has waited "+a.waitMins+" min (auto-assigned to "+esc(staffName(a.assignee))+"). Tap to open."})});
   pend.forEach(function(a){alerts.push({cls:"amber",icon:"lock",id:a.id,text:"<b>"+esc(a.name)+"</b>: discount to "+money(a.approval.requested)+" is waiting for your decision."})});
   followUpsDue().forEach(function(a){alerts.push({cls:"blue",icon:"clock",id:a.id,text:"Follow-up due today: <b>"+esc(a.name)+"</b> ("+esc(a.followUp)+"), owned by "+esc(staffName(a.assignee))+". "})});
   $("#report").innerHTML=
@@ -1032,7 +1063,7 @@ function renderReport(){
     +'<div><div class="bigstat">0</div><span class="smalltxt">Enquiries lost<br>unassigned this week</span></div></div>'
     +funnel.map(function(f){return '<div class="funnel-row"><div class="fr-top">'+esc(f[0])+'<span>'+f[1]+'</span></div><div class="bar"><i style="width:'+Math.round(f[1]/max*100)+'%"></i></div></div>'}).join("")
     +'</div>'
-    +'<div class="rcard"><h3>Team workload</h3><p class="sub">Who owns what right now — visible because everyone signs in with their own account.</p>'
+    +'<div class="rcard"><h3>Team workload — auto-assigned</h3><p class="sub">New enquiries assign themselves in turn to Ama, Efua and Kwame on duty (the owner is never in the rotation), balancing open applicants so nobody is overloaded and nothing sits unassigned. <b>Next enquiry → '+esc(staffName(peekAutoAssignee()))+'.</b> You can still reassign manually when someone is away.</p>'
     +'<table><thead><tr><th>Staff</th><th>Applicants</th><th>Waiting</th><th>Enrolled</th></tr></thead><tbody>'+staffRows+'</tbody></table>'
     +'<p class="smalltxt" style="margin-top:10px">Staff can approve up to 10% discount themselves. Anything more needs you — so no money promise is ever made behind your back.</p></div>'
     +'<div class="rcard"><h3>Discount decisions on record</h3><p class="sub">Every bargain: who asked, who approved, final price. No more “but your staff promised me…” disputes.</p>'
@@ -1082,16 +1113,21 @@ Array.prototype.forEach.call(document.querySelectorAll(".mnav button"),function(
   });
 });
 $("#search").addEventListener("input",function(e){state.search=e.target.value;renderList()});
-$("#simulateBtn").addEventListener("click",function(){
+function simulateNewEnquiry(){
   var t=NEW_ENQUIRIES[state.newIdx%NEW_ENQUIRIES.length]; state.newIdx++;
   var id="new"+state.newIdx+"_"+Date.now();
-  state.applicants.unshift({id:id,name:t.name,phone:t.phone,course:t.course,fee:t.fee,stage:0,assignee:null,
+  var assignee=pickAutoAssignee();
+  state.applicants.unshift({id:id,name:t.name,phone:t.phone,course:t.course,fee:t.fee,stage:0,assignee:assignee,autoAssigned:true,
     unread:1,waitMins:0,time:nowTime(),followUp:null,source:t.source,
-    messages:[{from:"student",text:t.text,time:nowTime()}],notes:[],approval:null});
-  state.filter="all"; state.search=""; $("#search").value=""; state.highlightId=id; setView("inbox"); setMView("inbox");
-  toast("New WhatsApp enquiry from "+t.name+" — unassigned. The 10-minute alert clock has started.");
-  renderAll({list:"top"});
-});
+    messages:[{from:"student",text:t.text,time:nowTime()},
+      {from:"system",text:"Automatically assigned to "+staffName(assignee)+" — next in rotation among staff on duty. "+staffName(assignee).split(" ")[0]+" was notified instantly; nobody had to claim this chat.",time:nowTime()}],
+    notes:[],approval:null});
+  state.filter="all"; state.search=""; $("#search").value=""; state.highlightId=id; state.selected=id; state.done.assign=true;
+  setView("inbox"); setMView("inbox");
+  toast("New enquiry from "+t.name+" — automatically assigned to "+staffName(assignee)+" (next in rotation). Nothing sits unassigned.");
+  renderAll({list:"top",detail:"top",thread:"bottom"});
+}
+$("#simulateBtn").addEventListener("click",simulateNewEnquiry);
 $("#chromeToggle").addEventListener("click",function(){
   var collapsed=document.body.classList.toggle("chrome-collapsed");
   this.setAttribute("aria-expanded",String(!collapsed));
